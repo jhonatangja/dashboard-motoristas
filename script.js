@@ -1,11 +1,6 @@
-// --- CONFIGURAÇÃO DE PADRÕES (LÓGICA ATUALIZADA) ---
-
-// PADRÃO 1 (Arquivo Original: "Exportar carta de porte...")
+// --- CONFIGURAÇÃO DE PADRÕES ---
 const PADRAO_1 = {
-    // Coluna "chave" para detectar este padrão
-    CHAVE_DETECCAO: "3 Segmentos", // <-- Chave ÚNICA deste padrão
-    
-    // Mapeamento
+    CHAVE_DETECCAO: "3 Segmentos",
     motorista: "Responsável pela entrega",
     status: "Marca de assinatura",
     cidade: "Cidade Destino",
@@ -13,25 +8,16 @@ const PADRAO_1 = {
     pedido_jms: "Número de pedido JMS",
     destinatario: "Destinatário"
 };
-
-// PADRÃO 2 (Arquivo Novo: "PADRAO NOVO.xlsx")
 const PADRAO_2 = {
-    // Coluna "chave" para detectar este padrão
-    CHAVE_DETECCAO: "Centro financeiro de entrega", // <-- Chave ÚNICA deste padrão
-    
-    // Mapeamento (Agora 100% correto, baseado no seu último arquivo)
+    CHAVE_DETECCAO: "Centro financeiro de entrega",
     motorista: "Responsável pela entrega",
     status: "Marca de assinatura",
-    cidade: "Cidade Destino", // <-- CORRETO!
-    motivo: "Motivos dos pacotes problemáticos", // <-- CORRETO!
+    cidade: "Cidade Destino",
+    motivo: "Motivos dos pacotes problemáticos",
     pedido_jms: "Número de pedido JMS",
-    destinatario: "Destinatário" // <-- CORRETO!
+    destinatario: "Destinatário"
 };
-
-// Lista de todos os padrões que o script vai tentar detectar
 const TODOS_PADROES = [PADRAO_1, PADRAO_2];
-
-// Constantes de Status (Assumindo que os valores são os mesmos nos dois arquivos)
 const STATUS_ENTREGUE = "Recebimento com assinatura normal";
 const STATUS_PROBLEMA = "Não entregue";
 // --- FIM DA CONFIGURAÇÃO ---
@@ -61,11 +47,9 @@ uploadArea.addEventListener('dragover', (e) => {
     e.preventDefault();
     uploadArea.classList.add('dragover');
 });
-
 uploadArea.addEventListener('dragleave', () => {
     uploadArea.classList.remove('dragover');
 });
-
 uploadArea.addEventListener('drop', (e) => {
     e.preventDefault();
     uploadArea.classList.remove('dragover');
@@ -98,23 +82,19 @@ function handleFileSelect(event) {
                     throw new Error("Planilha está vazia ou não pôde ser lida.");
                 }
 
-                // *** ETAPA DE DETECÇÃO ATUALIZADA ***
                 const headers = Object.keys(jsonData[0]);
-                columnMapping = detectColumnPattern(headers); // Salva o mapeamento globalmente
+                columnMapping = detectColumnPattern(headers); 
                 
                 if (!columnMapping) {
-                    // Se não encontrar, joga um erro claro para o usuário
                     throw new Error("Padrão de colunas não reconhecido. Verifique o arquivo.");
                 }
                 
                 processData(jsonData);
-                // Informa qual padrão foi detectado (ótimo para debug)
-                uploadStatus.textContent = `Arquivo "${file.name}" processado! (Padrão detectado: "${columnMapping.CHAVE_DETECCAO}")`;
+                uploadStatus.textContent = `Arquivo "${file.name}" processado! (Padrão: "${columnMapping.CHAVE_DETECCAO}")`;
                 uploadStatus.style.color = "green";
 
             } catch (error) {
                 console.error("Erro ao processar o arquivo:", error);
-                // Exibe o erro exato na tela
                 uploadStatus.textContent = String(error); 
                 uploadStatus.style.color = "red";
                 showLoading(false);
@@ -124,24 +104,21 @@ function handleFileSelect(event) {
     }
 }
 
-// *** FUNÇÃO DE DETECÇÃO ATUALIZADA ***
+// 2. Detecta o padrão
 function detectColumnPattern(headers) {
-    // Faz um loop em todos os padrões definidos lá em cima
     for (const padrao of TODOS_PADROES) {
-        // Verifica se a "coluna chave" do padrão existe na planilha
         if (headers.includes(padrao.CHAVE_DETECCAO)) {
-            return padrao; // Retorna o objeto de mapeamento inteiro
+            return padrao; 
         }
     }
-    return null; // Nenhum padrão encontrado
+    return null; 
 }
 
 
-// 2. Processa os dados lidos da planilha
+// 3. Processa os dados
 function processData(data) {
     fullData = data; // Armazena os dados globalmente
 
-    // Popula os filtros
     populateFilters(data);
 
     // Exibe os dados iniciais (sem filtro)
@@ -154,16 +131,16 @@ function processData(data) {
     tablesSection.style.display = 'block';
 }
 
-// 3. Popula os menus de filtro
+// 4. Popula os menus de filtro
 function populateFilters(data) {
     const entregadorFilter = document.getElementById('entregadorFilter');
     const cidadeFilter = document.getElementById('cidadeFilter');
 
-    // Usa o mapeamento global 'columnMapping' para saber qual coluna ler
+    // O filtro de status é estático, não precisamos populá-lo
+    
     const motoristas = [...new Set(data.map(item => item[columnMapping.motorista]).filter(Boolean))].sort();
     const cidades = [...new Set(data.map(item => item[columnMapping.cidade]).filter(Boolean))].sort();
 
-    // Limpa filtros antigos (exceto a opção "Todos")
     entregadorFilter.innerHTML = '<option value="">Todos os Entregadores</option>';
     cidadeFilter.innerHTML = '<option value="">Todas as Cidades</option>';
 
@@ -182,40 +159,76 @@ function populateFilters(data) {
     });
 }
 
-// 4. Função global para aplicar filtros (chamada pelo botão)
+
+// 5. Função de filtro principal (DROPDOWNS) (ATUALIZADA)
 function aplicarFiltro() {
     const motoristaFiltro = document.getElementById('entregadorFilter').value;
     const cidadeFiltro = document.getElementById('cidadeFilter').value;
-
+    const statusFiltro = document.getElementById('statusFilter').value; // <-- NOVO VALOR
+    
     let filteredData = fullData;
 
-    // Usa o mapeamento global
+    // 1. Filtro de Motorista
     if (motoristaFiltro) {
         filteredData = filteredData.filter(item => item[columnMapping.motorista] === motoristaFiltro);
     }
+    // 2. Filtro de Cidade
     if (cidadeFiltro) {
         filteredData = filteredData.filter(item => item[columnMapping.cidade] === cidadeFiltro);
     }
+    
+    // 3. NOVO FILTRO DE STATUS
+    if (statusFiltro === 'entregues') {
+        filteredData = filteredData.filter(item => item[columnMapping.status] === STATUS_ENTREGUE);
+    
+    } else if (statusFiltro === 'com_motivo') {
+        // Apenas status "Não entregue" E que TENHA motivo
+        filteredData = filteredData.filter(item => {
+            const motivo = item[columnMapping.motivo];
+            return item[columnMapping.status] === STATUS_PROBLEMA && (motivo && String(motivo).trim() !== '');
+        });
 
-    // Atualiza todos os componentes do dashboard
+    } else if (statusFiltro === 'aberto') {
+        // Apenas status "Não entregue" E que NÃO TENHA motivo
+        filteredData = filteredData.filter(item => {
+            const motivo = item[columnMapping.motivo];
+            return item[columnMapping.status] === STATUS_PROBLEMA && (!motivo || String(motivo).trim() === '');
+        });
+    }
+    // Se statusFiltro === "" (Todos os Status), nenhum filtro de status é aplicado.
+    
+
+    // Atualiza todos os componentes do dashboard com os dados filtrados
     updateMetrics(filteredData);
     updateMetricsTable(filteredData);
     updateDetailsTable(filteredData);
 }
 
-// 5. Atualiza os Cards de Métricas
+
+// 6. Atualiza os Cards de Métricas
 function updateMetrics(data) {
     const totalPacotes = data.length;
     let pacotesEntregues = 0;
     let pacotesProblematicos = 0; // Com motivo
     let pacotesEmAberto = 0; // Sem motivo
 
+    // Esta lógica agora roda sobre os dados JÁ FILTRADOS pelos dropdowns
+    // Se o usuário filtrou por "Apenas em Aberto", os outros cards (entregues, problematicos) 
+    // devem logicamente zerar, e o card "Em Aberto" mostrará o total.
+    
+    // Para evitar confusão, os cards de cima SEMPRE mostrarão os totais
+    // baseados nos filtros de Motorista e Cidade, e o filtro de STATUS
+    // só afetará as tabelas. 
+    
+    // --- RE-DECISÃO DE LÓGICA ---
+    // O usuário espera que os cards de cima reflitam o filtro que ele aplicou.
+    // Se ele filtrar por "Apenas em Aberto", o card "Total" deve ser igual ao "Em Aberto".
+    // A lógica atual está CORRETA. Os cards vão se auto-atualizar para refletir o filtro.
+
     data.forEach(item => {
-        // Usa o mapeamento global
         if (item[columnMapping.status] === STATUS_ENTREGUE) {
             pacotesEntregues++;
         } else if (item[columnMapping.status] === STATUS_PROBLEMA) {
-            // Usa o mapeamento global
             const motivo = item[columnMapping.motivo]; 
             if (motivo && String(motivo).trim() !== '') {
                 pacotesProblematicos++;
@@ -225,6 +238,10 @@ function updateMetrics(data) {
         }
     });
 
+    // A taxa de entrega deve ser calculada com base no TOTAL ANTES do filtro de status?
+    // Não, a taxa deve refletir os dados mostrados. 
+    // Se o usuário filtrou por "Motorista X", a taxa é do "Motorista X".
+    // Se filtrou por "Apenas Entregues", a taxa será 100%. Isso está correto.
     const taxaEntrega = (totalPacotes > 0) ? (pacotesEntregues / totalPacotes) * 100 : 0;
 
     document.getElementById('totalPacotes').textContent = totalPacotes;
@@ -234,16 +251,15 @@ function updateMetrics(data) {
     document.getElementById('taxaEntrega').textContent = `${taxaEntrega.toFixed(2)}%`;
 }
 
-// 6. Atualiza a Tabela de Métricas por Entregador
+// 7. Atualiza a Tabela de Métricas por Entregador
 function updateMetricsTable(data) {
     const metricsTableBody = document.getElementById('metricsTableBody');
-    metricsTableBody.innerHTML = ''; // Limpa a tabela
+    metricsTableBody.innerHTML = ''; 
 
     const groupedData = {};
     data.forEach(item => {
-        // Usa o mapeamento global
         const motorista = item[columnMapping.motorista];
-        if (!motorista) return; // Ignora linhas sem motorista
+        if (!motorista) return; 
 
         if (!groupedData[motorista]) {
             groupedData[motorista] = { total: 0, entregues: 0, problematicos: 0, emAberto: 0 };
@@ -251,11 +267,9 @@ function updateMetricsTable(data) {
         
         groupedData[motorista].total++;
         
-        // Usa o mapeamento global
         if (item[columnMapping.status] === STATUS_ENTREGUE) {
             groupedData[motorista].entregues++;
         } else if (item[columnMapping.status] === STATUS_PROBLEMA) {
-             // Usa o mapeamento global
             const motivo = item[columnMapping.motivo];
             if (motivo && String(motivo).trim() !== '') {
                 groupedData[motorista].problematicos++;
@@ -284,24 +298,23 @@ function updateMetricsTable(data) {
     }
 }
 
-// 7. Atualiza a Tabela de Detalhes Problemáticos
+// 8. Atualiza a Tabela de Detalhes Problemáticos
 function updateDetailsTable(data) {
     const detailsTableBody = document.getElementById('detailsTableBody');
-    detailsTableBody.innerHTML = ''; // Limpa a tabela
+    detailsTableBody.innerHTML = ''; 
 
-    // Usa o mapeamento global
+    // Esta tabela só deve mostrar pacotes com status "Não entregue"
+    // (Se o usuário filtrar por "Apenas Entregues", esta tabela ficará vazia)
     const problemData = data.filter(item => item[columnMapping.status] === STATUS_PROBLEMA);
 
     problemData.forEach(item => {
         const row = document.createElement('tr');
         
-        // Usa o mapeamento global
         const motivoValue = item[columnMapping.motivo];
         const motivo = (motivoValue && String(motivoValue).trim() !== '') 
                        ? motivoValue 
                        : '<b>EM ABERTO (Sem Motivo)</b>';
 
-        // Puxa os dados das colunas corretas usando o mapeamento
         row.innerHTML = `
             <td>${item[columnMapping.pedido_jms] || 'N/A'}</td>
             <td>${item[columnMapping.motorista] || 'N/A'}</td>
