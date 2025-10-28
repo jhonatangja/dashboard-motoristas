@@ -27,14 +27,13 @@ const STATUS_PROBLEMA = "Não entregue";
 let fullData = [];
 // Variável global para armazenar o mapeamento de colunas detectado
 let columnMapping = {}; 
-// ##### NOVA VARIÁVEL GLOBAL PARA ORDENAÇÃO #####
+// Variável global para ordenação
 let sortConfig = {
-    column: 'EmAberto', // Coluna padrão para ordenar
-    direction: 'desc'     // Direção padrão (para mostrar os maiores "Em Aberto" primeiro)
+    column: 'EmAberto', 
+    direction: 'desc'
 };
 // Flag para garantir que os listeners sejam adicionados apenas uma vez
 let tableSortListenersAdded = false;
-// ##### FIM DA NOVA VARIÁVEL #####
 
 
 // Elementos do DOM
@@ -45,13 +44,11 @@ const uploadStatus = document.getElementById('uploadStatus');
 const filtersSection = document.getElementById('filtersSection');
 const metricsSection = document.getElementById('metricsSection');
 const tablesSection = document.getElementById('tablesSection');
+const copyTableBtn = document.getElementById('copyTableButton');
+
 
 // --- Event Listeners para Upload ---
-
-// Clique no botão
 fileInput.addEventListener('change', handleFileSelect);
-
-// Arrastar e Soltar (Drag and Drop)
 uploadArea.addEventListener('dragover', (e) => {
     e.preventDefault();
     uploadArea.classList.add('dragover');
@@ -68,6 +65,12 @@ uploadArea.addEventListener('drop', (e) => {
         handleFileSelect({ target: fileInput });
     }
 });
+// Listener para o Botão de Copiar
+if (copyTableBtn) {
+    // A função agora é 'async'
+    copyTableBtn.addEventListener('click', copyTableToClipboard_AsImage);
+}
+
 
 // --- Funções Principais ---
 
@@ -102,13 +105,10 @@ function handleFileSelect(event) {
                 uploadStatus.textContent = `Arquivo "${file.name}" processado! (Padrão: "${columnMapping.CHAVE_DETECCAO}")`;
                 uploadStatus.style.color = "green";
 
-                // ##### ADICIONA OS LISTENERS DE ORDENAÇÃO #####
-                // Fazemos isso aqui, pois a tabela agora está visível
                 if (!tableSortListenersAdded) {
                     addTableSortListeners();
                     tableSortListenersAdded = true;
                 }
-                // ##### FIM DA ADIÇÃO #####
 
             } catch (error) {
                 console.error("Erro ao processar o arquivo:", error);
@@ -134,14 +134,10 @@ function detectColumnPattern(headers) {
 
 // 3. Processa os dados
 function processData(data) {
-    fullData = data; // Armazena os dados globalmente
-
+    fullData = data; 
     populateFilters(data);
-
-    // Exibe os dados iniciais (sem filtro)
     aplicarFiltro();
     
-    // Exibe as seções ocultas
     showLoading(false);
     filtersSection.style.display = 'block';
     metricsSection.style.display = 'block';
@@ -204,7 +200,6 @@ function aplicarFiltro() {
         });
     }
     
-    // Atualiza os componentes. A lógica de ordenação está DENTRO de updateMetricsTable
     updateMetrics(filteredData);
     updateMetricsTable(filteredData);
     updateDetailsTable(filteredData);
@@ -240,7 +235,7 @@ function updateMetrics(data) {
     document.getElementById('taxaEntrega').textContent = `${taxaEntrega.toFixed(2)}%`;
 }
 
-// 7. Atualiza a Tabela de Métricas por Entregador (TOTALMENTE REESCRITA)
+// 7. Atualiza a Tabela de Métricas por Entregador
 function updateMetricsTable(data) {
     const ignoreLowPackages = document.getElementById('ignoreLowPackagesToggle').checked;
     const minPackages = 20;
@@ -301,10 +296,8 @@ function updateMetricsTable(data) {
         const valB = b[column];
         
         if (typeof valA === 'string') {
-            // Ordenação de texto (para Entregador)
             return valA.localeCompare(valB) * multiplier;
         } else {
-            // Ordenação numérica (para todos os outros)
             return (valA - valB) * multiplier;
         }
     });
@@ -340,7 +333,7 @@ function updateDetailsTable(data) {
         const motivoValue = item[columnMapping.motivo];
         const motivo = (motivoValue && String(motivoValue).trim() !== '') 
                        ? motivoValue 
-                       : '<b>EM ABERTO</b>'; // Texto reduzido aqui também
+                       : '<b>EM ABERTO</b>';
 
         row.innerHTML = `
             <td>${item[columnMapping.pedido_jms] || 'N/A'}</td>
@@ -360,39 +353,97 @@ function showLoading(isLoading) {
     loading.style.display = isLoading ? 'flex' : 'none';
 }
 
-// ##### NOVAS FUNÇÕES DE ORDENAÇÃO #####
-
-// Adiciona os "escutadores" de clique aos cabeçalhos
+// Funções de Ordenação
 function addTableSortListeners() {
     document.querySelectorAll('#metricsTable thead th[data-sort-key]').forEach(headerCell => {
         headerCell.addEventListener('click', () => {
             const sortKey = headerCell.dataset.sortKey;
             
             if (sortKey === sortConfig.column) {
-                // Se clicou na mesma coluna, inverte a direção
                 sortConfig.direction = (sortConfig.direction === 'asc') ? 'desc' : 'asc';
             } else {
-                // Se clicou em uma nova coluna...
                 sortConfig.column = sortKey;
-                // ...ordena decrescente para números, ascendente para texto
                 sortConfig.direction = (sortKey === 'Entregador') ? 'asc' : 'desc';
             }
-            
-            // Re-executa o filtro, que agora vai usar a nova ordenação
             aplicarFiltro();
         });
     });
 }
 
-// Atualiza as setas (▲/▼)
 function updateSortIndicators() {
     document.querySelectorAll('#metricsTable thead th[data-sort-key]').forEach(th => {
-        // Limpa classes antigas
         th.classList.remove('sort-asc', 'sort-desc');
-        
-        // Adiciona a classe correta se esta for a coluna ordenada
         if (th.dataset.sortKey === sortConfig.column) {
             th.classList.add(sortConfig.direction === 'asc' ? 'sort-asc' : 'sort-desc');
         }
     });
+}
+
+// ##### FUNÇÃO DE COPIAR E TOAST ATUALIZADAS #####
+
+/**
+ * Exibe uma notificação toast temporária.
+ * @param {string} message A mensagem para exibir.
+ */
+function showToast(message) {
+    const toast = document.getElementById('copyToast');
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.classList.add('show');
+    
+    // Esconde o toast após 3 segundos
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 3000);
+}
+
+/**
+ * Tira um screenshot da tabela e o copia para a área de transferência como uma IMAGEM.
+ */
+async function copyTableToClipboard_AsImage() {
+    const table = document.getElementById('metricsTable');
+    if (!table) {
+        showToast('Erro: Tabela não encontrada.');
+        return;
+    }
+
+    // 1. Verifica se a API de Clipboard e o html2canvas existem
+    if (!navigator.clipboard || !navigator.clipboard.write) {
+        showToast('Erro: API de cópia não suportada. Use o site online (HTTPS).');
+        return;
+    }
+    if (typeof html2canvas === 'undefined') {
+        showToast('Erro: Biblioteca html2canvas não foi carregada.');
+        return;
+    }
+
+    showToast('Gerando imagem da tabela...'); // Avisa o usuário
+
+    try {
+        // 2. "Fotografa" a tabela. 
+        // Aumentamos a escala para uma imagem de melhor qualidade.
+        const canvas = await html2canvas(table, {
+            scale: 2, 
+            useCORS: true,
+            logging: false
+        });
+
+        // 3. Converte o canvas (a foto) em um "blob" (arquivo de imagem)
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+
+        // 4. Cria o item de imagem para a área de transferência
+        const item = new ClipboardItem({
+            'image/png': blob
+        });
+
+        // 5. Escreve a imagem na área de transferência
+        await navigator.clipboard.write([item]);
+
+        showToast('Imagem da tabela copiada! Cole no WhatsApp.');
+
+    } catch (err) {
+        showToast('Falha ao gerar ou copiar a imagem.');
+        console.error('Erro no html2canvas ou clipboard.write: ', err);
+    }
 }

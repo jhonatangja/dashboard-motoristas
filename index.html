@@ -7,6 +7,9 @@
     <link rel="stylesheet" href="styles.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
 </head>
 <body>
     <div class="container">
@@ -92,8 +95,13 @@
 
             <section class="tables-section" id="tablesSection" style="display: none;">
                 <div class="table-card">
-                    <h2><i class="fas fa-table"></i> Métricas por Entregador</h2>
-                    
+                    <div class="table-header-controls">
+                        <h2><i class="fas fa-table"></i> Métricas por Entregador</h2>
+                        <button id="copyTableButton" class="copy-btn">
+                            <i class="fas fa-copy"></i> Copiar Tabela
+                        </button>
+                    </div>
+
                     <div class="table-container">
                         <table id="metricsTable">
                             <thead>
@@ -137,6 +145,8 @@
         <div class="spinner"></div>
         <p>Processando dados...</p>
     </div>
+    
+    <div id="copyToast" class="toast"></div>
 
     <script src="script.js"></script>
 </body>

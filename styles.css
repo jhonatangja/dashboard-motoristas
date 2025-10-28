@@ -295,30 +295,84 @@ table tbody tr:hover {
     100% { transform: rotate(360deg); }
 }
 
-/* ##### NOVOS ESTILOS PARA ORDENAÇÃO DA TABELA ##### */
+/* Estilos de Ordenação */
 #metricsTable thead th[data-sort-key] {
     cursor: pointer;
-    user-select: none; /* Impede a seleção de texto */
-    position: relative; /* Necessário para o pseudo-elemento ::after */
-    padding-right: 30px; /* Abre espaço para a seta */
+    user-select: none;
+    position: relative;
+    padding-right: 30px; 
 }
 
-/* Estilo da seta ASCENDENTE (para cima) */
 #metricsTable thead th[data-sort-key].sort-asc::after {
-    content: ' \25B4'; /* Código do caractere de seta para cima (triângulo) */
+    content: ' \25B4'; 
     font-size: 0.8em;
     position: absolute;
-    right: 15px; /* Posição da seta */
+    right: 15px;
     top: 50%;
     transform: translateY(-50%);
 }
 
-/* Estilo da seta DESCENDENTE (para baixo) */
 #metricsTable thead th[data-sort-key].sort-desc::after {
-    content: ' \25BE'; /* Código do caractere de seta para baixo */
+    content: ' \25BE'; 
     font-size: 0.8em;
     position: absolute;
-    right: 15px; /* Posição da seta */
+    right: 15px;
     top: 50%;
     transform: translateY(-50%);
+}
+
+/* ##### NOVOS ESTILOS PARA BOTÃO DE COPIAR E TOAST ##### */
+.table-header-controls {
+    display: flex;
+    justify-content: space-between; /* Título à esquerda, botão à direita */
+    align-items: flex-start; /* Alinha o topo */
+}
+
+.table-header-controls h2 {
+    margin-bottom: 0; /* Remove margem do H2 */
+    border-bottom: none; /* Remove borda do H2 */
+}
+
+.copy-btn {
+    background-color: #00897b;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.copy-btn:hover {
+    background-color: #00695c;
+}
+
+.copy-btn i {
+    margin-right: 6px;
+}
+
+/* Notificação Toast "Copiado!" */
+.toast {
+    visibility: hidden; /* Começa escondido */
+    min-width: 250px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 5px;
+    padding: 16px;
+    position: fixed;
+    z-index: 1001;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 30px;
+    font-size: 1rem;
+    opacity: 0;
+    transition: opacity 0.5s, visibility 0.5s;
+}
+
+.toast.show {
+    visibility: visible;
+    opacity: 1; /* Efeito de fade-in */
 }
