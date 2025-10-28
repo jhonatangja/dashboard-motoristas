@@ -1,0 +1,231 @@
+/* Reset Básico e Fontes */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f4f7f6;
+    color: #333;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 20px auto;
+    padding: 0 20px;
+}
+
+/* Header */
+.header {
+    background-color: #fff;
+    padding: 20px 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    margin-bottom: 20px;
+    border-left: 5px solid #4a148c; /* Roxo escuro */
+}
+
+.header h1 {
+    color: #4a148c;
+    margin-bottom: 5px;
+}
+
+.header h1 i {
+    margin-right: 10px;
+}
+
+.header p {
+    color: #666;
+    font-size: 1.1rem;
+}
+
+/* Seção Principal */
+.main-content section {
+    margin-bottom: 20px;
+}
+
+/* Card Genérico */
+.upload-card,
+.filters-card,
+.table-card {
+    background: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+h2 {
+    color: #4a148c;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 10px;
+}
+
+h2 i {
+    margin-right: 8px;
+}
+
+/* Seção de Upload */
+.upload-area {
+    border: 3px dashed #ddd;
+    border-radius: 8px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+.upload-area:hover,
+.upload-area.dragover {
+    background-color: #fafafa;
+    border-color: #9c27b0; /* Roxo */
+}
+
+.upload-area i {
+    font-size: 3rem;
+    color: #9c27b0;
+    margin-bottom: 15px;
+}
+
+.upload-area p {
+    font-size: 1.1rem;
+    color: #777;
+    margin-bottom: 20px;
+}
+
+.upload-btn {
+    background-color: #9c27b0;
+    color: #fff;
+    border: none;
+    padding: 12px 25px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.upload-btn:hover {
+    background-color: #7b1fa2;
+}
+
+.upload-status {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+/* Seção de Filtros */
+.filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 20px;
+}
+
+.filter-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #555;
+}
+
+.filter-group select {
+    width: 250px;
+    padding: 10px;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #fff;
+}
+
+.filter-btn {
+    background-color: #00897b; /* Verde (como na imagem) */
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    height: 44px; /* Alinha com o select */
+}
+
+.filter-btn:hover {
+    background-color: #00695c;
+}
+
+/* --- SEÇÃO CORRIGIDA --- */
+.metrics-grid {
+    display: grid;
+    /* Força 5 colunas de tamanhos iguais */
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+}
+/* --- FIM DA CORREÇÃO --- */
+
+.metric-card {
+    background: linear-gradient(135deg, #7b1fa2, #4a148c);
+    color: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Cor do card problemático (pode ser a mesma ou diferente) */
+.metric-card.problematic {
+    background: linear-gradient(135deg, #d81b60, #ad1457); /* Rosa/Vermelho */
+}
+
+/* NOVA COR - Card "Em Aberto" */
+.metric-card.open {
+    background: linear-gradient(135deg, #ff8f00, #c56000); /* Laranja/Âmbar */
+}
+
+
+.metric-card h3 {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 15px;
+    opacity: 0.9;
+    /* Garante que o texto não quebre de forma estranha */
+    min-height: 40px; 
+}
+
+.metric-card h3 i {
+    margin-right: 8px;
+}
+
+.metric-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+/* Seção de Tabelas */
+.table-card {
+    margin-bottom: 20px;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto; /* Permite scroll horizontal em telas pequenas */
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+table th, table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+    white-space: nowrap; /* Impede que o texto quebre */
+}
+
+table th {
+    background-color: #
