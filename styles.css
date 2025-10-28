@@ -141,6 +141,27 @@ h2 i {
     background-color: #fff;
 }
 
+.filter-toggle {
+    display: flex;
+    align-items: center;
+    padding-bottom: 12px; /* Alinha o texto com os dropdowns */
+    user-select: none; /* Impede que o texto seja selecionado */
+}
+
+.filter-toggle input[type="checkbox"] {
+    margin-right: 8px;
+    /* Torna o checkbox um pouco maior */
+    transform: scale(1.1); 
+}
+
+.filter-toggle label {
+    margin-bottom: 0; /* Remove a margem do label */
+    font-weight: normal;
+    color: #333;
+    cursor: pointer;
+}
+
+
 .filter-btn {
     background-color: #00897b; /* Verde (como na imagem) */
     color: #fff;
@@ -174,12 +195,10 @@ h2 i {
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
-/* Cor do card problemático (pode ser a mesma ou diferente) */
 .metric-card.problematic {
     background: linear-gradient(135deg, #d81b60, #ad1457); /* Rosa/Vermelho */
 }
 
-/* NOVA COR - Card "Em Aberto" */
 .metric-card.open {
     background: linear-gradient(135deg, #ff8f00, #c56000); /* Laranja/Âmbar */
 }
@@ -190,7 +209,6 @@ h2 i {
     font-weight: 500;
     margin-bottom: 15px;
     opacity: 0.9;
-    /* Garante que o texto não quebre de forma estranha */
     min-height: 40px; 
 }
 
@@ -277,4 +295,30 @@ table tbody tr:hover {
     100% { transform: rotate(360deg); }
 }
 
-/* O estilo .clickable foi REMOVIDO */
+/* ##### NOVOS ESTILOS PARA ORDENAÇÃO DA TABELA ##### */
+#metricsTable thead th[data-sort-key] {
+    cursor: pointer;
+    user-select: none; /* Impede a seleção de texto */
+    position: relative; /* Necessário para o pseudo-elemento ::after */
+    padding-right: 30px; /* Abre espaço para a seta */
+}
+
+/* Estilo da seta ASCENDENTE (para cima) */
+#metricsTable thead th[data-sort-key].sort-asc::after {
+    content: ' \25B4'; /* Código do caractere de seta para cima (triângulo) */
+    font-size: 0.8em;
+    position: absolute;
+    right: 15px; /* Posição da seta */
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+/* Estilo da seta DESCENDENTE (para baixo) */
+#metricsTable thead th[data-sort-key].sort-desc::after {
+    content: ' \25BE'; /* Código do caractere de seta para baixo */
+    font-size: 0.8em;
+    position: absolute;
+    right: 15px; /* Posição da seta */
+    top: 50%;
+    transform: translateY(-50%);
+}

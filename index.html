@@ -49,15 +49,22 @@
                         <select id="statusFilter">
                             <option value="">Todos os Status</option>
                             <option value="entregues">Apenas Entregues</option>
-                            <option value="com_motivo">Apenas Problemáticos (Com Motivo)</option>
-                            <option value="aberto">Apenas em Aberto (Sem Motivo)</option>
+                            <option value="com_motivo">Apenas Problemáticos</option>
+                            <option value="aberto">Apenas em Aberto</option>
                         </select>
+                        
+                        <div class="filter-toggle">
+                            <input type="checkbox" id="ignoreLowPackagesToggle">
+                            <label for="ignoreLowPackagesToggle">Ignorar motoristas com &lt; 20 pacotes</label>
+                        </div>
+
                         <button class="filter-btn" onclick="aplicarFiltro()">
                             <i class="fas fa-search"></i> Aplicar Filtro
                         </button>
                     </div>
                 </div>
             </section>
+            
             <section class="metrics-section" id="metricsSection" style="display: none;">
                 <div class="metrics-grid">
                     <div class="metric-card">
@@ -69,11 +76,11 @@
                         <div class="metric-value" id="pacotesEntregues">0</div>
                     </div>
                     <div class="metric-card problematic">
-                        <h3><i class="fas fa-exclamation-triangle"></i> Problemáticos (Com Motivo)</h3>
+                        <h3><i class="fas fa-exclamation-triangle"></i> Problemáticos</h3>
                         <div class="metric-value" id="pacotesProblematicos">0</div>
                     </div>
                     <div class="metric-card open">
-                        <h3><i class="fas fa-question-circle"></i> Pacotes em Aberto (Sem Motivo)</h3>
+                        <h3><i class="fas fa-question-circle"></i> Pacotes em Aberto</h3>
                         <div class="metric-value" id="pacotesEmAberto">0</div>
                     </div>
                     <div class="metric-card">
@@ -86,16 +93,17 @@
             <section class="tables-section" id="tablesSection" style="display: none;">
                 <div class="table-card">
                     <h2><i class="fas fa-table"></i> Métricas por Entregador</h2>
+                    
                     <div class="table-container">
                         <table id="metricsTable">
                             <thead>
                                 <tr>
-                                    <th>Entregador</th>
-                                    <th>Total de Pacotes</th>
-                                    <th>Pacotes Entregues</th>
-                                    <th>Problemáticos (Com Motivo)</th>
-                                    <th>Em Aberto (Sem Motivo)</th>
-                                    <th>Taxa de Entrega (%)</th>
+                                    <th data-sort-key="Entregador">Entregador</th>
+                                    <th data-sort-key="Total">Total de Pacotes</th>
+                                    <th data-sort-key="Entregues">Pacotes Entregues</th>
+                                    <th data-sort-key="Problematicos">Problemáticos</th>
+                                    <th data-sort-key="EmAberto">Em Aberto</th>
+                                    <th data-sort-key="Taxa">Taxa de Entrega (%)</th>
                                 </tr>
                             </thead>
                             <tbody id="metricsTableBody">

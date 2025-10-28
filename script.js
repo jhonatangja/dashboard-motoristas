@@ -27,6 +27,15 @@ const STATUS_PROBLEMA = "Não entregue";
 let fullData = [];
 // Variável global para armazenar o mapeamento de colunas detectado
 let columnMapping = {}; 
+// ##### NOVA VARIÁVEL GLOBAL PARA ORDENAÇÃO #####
+let sortConfig = {
+    column: 'EmAberto', // Coluna padrão para ordenar
+    direction: 'desc'     // Direção padrão (para mostrar os maiores "Em Aberto" primeiro)
+};
+// Flag para garantir que os listeners sejam adicionados apenas uma vez
+let tableSortListenersAdded = false;
+// ##### FIM DA NOVA VARIÁVEL #####
+
 
 // Elementos do DOM
 const uploadArea = document.getElementById('uploadArea');
@@ -93,6 +102,14 @@ function handleFileSelect(event) {
                 uploadStatus.textContent = `Arquivo "${file.name}" processado! (Padrão: "${columnMapping.CHAVE_DETECCAO}")`;
                 uploadStatus.style.color = "green";
 
+                // ##### ADICIONA OS LISTENERS DE ORDENAÇÃO #####
+                // Fazemos isso aqui, pois a tabela agora está visível
+                if (!tableSortListenersAdded) {
+                    addTableSortListeners();
+                    tableSortListenersAdded = true;
+                }
+                // ##### FIM DA ADIÇÃO #####
+
             } catch (error) {
                 console.error("Erro ao processar o arquivo:", error);
                 uploadStatus.textContent = String(error); 
@@ -135,8 +152,6 @@ function processData(data) {
 function populateFilters(data) {
     const entregadorFilter = document.getElementById('entregadorFilter');
     const cidadeFilter = document.getElementById('cidadeFilter');
-
-    // O filtro de status é estático, não precisamos populá-lo
     
     const motoristas = [...new Set(data.map(item => item[columnMapping.motorista]).filter(Boolean))].sort();
     const cidades = [...new Set(data.map(item => item[columnMapping.cidade]).filter(Boolean))].sort();
@@ -160,45 +175,36 @@ function populateFilters(data) {
 }
 
 
-// 5. Função de filtro principal (DROPDOWNS) (ATUALIZADA)
+// 5. Função de filtro principal (DROPDOWNS)
 function aplicarFiltro() {
     const motoristaFiltro = document.getElementById('entregadorFilter').value;
     const cidadeFiltro = document.getElementById('cidadeFilter').value;
-    const statusFiltro = document.getElementById('statusFilter').value; // <-- NOVO VALOR
+    const statusFiltro = document.getElementById('statusFilter').value;
     
     let filteredData = fullData;
 
-    // 1. Filtro de Motorista
+    // Filtros
     if (motoristaFiltro) {
         filteredData = filteredData.filter(item => item[columnMapping.motorista] === motoristaFiltro);
     }
-    // 2. Filtro de Cidade
     if (cidadeFiltro) {
         filteredData = filteredData.filter(item => item[columnMapping.cidade] === cidadeFiltro);
     }
-    
-    // 3. NOVO FILTRO DE STATUS
     if (statusFiltro === 'entregues') {
         filteredData = filteredData.filter(item => item[columnMapping.status] === STATUS_ENTREGUE);
-    
     } else if (statusFiltro === 'com_motivo') {
-        // Apenas status "Não entregue" E que TENHA motivo
         filteredData = filteredData.filter(item => {
             const motivo = item[columnMapping.motivo];
             return item[columnMapping.status] === STATUS_PROBLEMA && (motivo && String(motivo).trim() !== '');
         });
-
     } else if (statusFiltro === 'aberto') {
-        // Apenas status "Não entregue" E que NÃO TENHA motivo
         filteredData = filteredData.filter(item => {
             const motivo = item[columnMapping.motivo];
             return item[columnMapping.status] === STATUS_PROBLEMA && (!motivo || String(motivo).trim() === '');
         });
     }
-    // Se statusFiltro === "" (Todos os Status), nenhum filtro de status é aplicado.
     
-
-    // Atualiza todos os componentes do dashboard com os dados filtrados
+    // Atualiza os componentes. A lógica de ordenação está DENTRO de updateMetricsTable
     updateMetrics(filteredData);
     updateMetricsTable(filteredData);
     updateDetailsTable(filteredData);
@@ -211,19 +217,6 @@ function updateMetrics(data) {
     let pacotesEntregues = 0;
     let pacotesProblematicos = 0; // Com motivo
     let pacotesEmAberto = 0; // Sem motivo
-
-    // Esta lógica agora roda sobre os dados JÁ FILTRADOS pelos dropdowns
-    // Se o usuário filtrou por "Apenas em Aberto", os outros cards (entregues, problematicos) 
-    // devem logicamente zerar, e o card "Em Aberto" mostrará o total.
-    
-    // Para evitar confusão, os cards de cima SEMPRE mostrarão os totais
-    // baseados nos filtros de Motorista e Cidade, e o filtro de STATUS
-    // só afetará as tabelas. 
-    
-    // --- RE-DECISÃO DE LÓGICA ---
-    // O usuário espera que os cards de cima reflitam o filtro que ele aplicou.
-    // Se ele filtrar por "Apenas em Aberto", o card "Total" deve ser igual ao "Em Aberto".
-    // A lógica atual está CORRETA. Os cards vão se auto-atualizar para refletir o filtro.
 
     data.forEach(item => {
         if (item[columnMapping.status] === STATUS_ENTREGUE) {
@@ -238,10 +231,6 @@ function updateMetrics(data) {
         }
     });
 
-    // A taxa de entrega deve ser calculada com base no TOTAL ANTES do filtro de status?
-    // Não, a taxa deve refletir os dados mostrados. 
-    // Se o usuário filtrou por "Motorista X", a taxa é do "Motorista X".
-    // Se filtrou por "Apenas Entregues", a taxa será 100%. Isso está correto.
     const taxaEntrega = (totalPacotes > 0) ? (pacotesEntregues / totalPacotes) * 100 : 0;
 
     document.getElementById('totalPacotes').textContent = totalPacotes;
@@ -251,11 +240,14 @@ function updateMetrics(data) {
     document.getElementById('taxaEntrega').textContent = `${taxaEntrega.toFixed(2)}%`;
 }
 
-// 7. Atualiza a Tabela de Métricas por Entregador
+// 7. Atualiza a Tabela de Métricas por Entregador (TOTALMENTE REESCRITA)
 function updateMetricsTable(data) {
+    const ignoreLowPackages = document.getElementById('ignoreLowPackagesToggle').checked;
+    const minPackages = 20;
     const metricsTableBody = document.getElementById('metricsTableBody');
     metricsTableBody.innerHTML = ''; 
 
+    // 1. Calcular os dados agrupados
     const groupedData = {};
     data.forEach(item => {
         const motorista = item[columnMapping.motorista];
@@ -279,20 +271,57 @@ function updateMetricsTable(data) {
         }
     });
 
-    const sortedMotoristas = Object.keys(groupedData).sort();
-
-    for (const motorista of sortedMotoristas) {
+    // 2. Converter o objeto em um Array de dados da tabela
+    let tableData = [];
+    Object.keys(groupedData).forEach(motorista => {
         const stats = groupedData[motorista];
         const taxa = (stats.total > 0) ? (stats.entregues / stats.total) * 100 : 0;
+        
+        tableData.push({
+            Entregador: motorista,
+            Total: stats.total,
+            Entregues: stats.entregues,
+            Problematicos: stats.problematicos,
+            EmAberto: stats.emAberto,
+            Taxa: parseFloat(taxa.toFixed(2)) // Converte para número para ordenar
+        });
+    });
 
+    // 3. Aplicar o filtro de < 20 pacotes (antes de ordenar)
+    if (ignoreLowPackages) {
+        tableData = tableData.filter(item => item.Total >= minPackages);
+    }
+
+    // 4. Aplicar a Ordenação (baseado no sortConfig global)
+    const { column, direction } = sortConfig;
+    const multiplier = (direction === 'asc') ? 1 : -1;
+    
+    tableData.sort((a, b) => {
+        const valA = a[column];
+        const valB = b[column];
+        
+        if (typeof valA === 'string') {
+            // Ordenação de texto (para Entregador)
+            return valA.localeCompare(valB) * multiplier;
+        } else {
+            // Ordenação numérica (para todos os outros)
+            return (valA - valB) * multiplier;
+        }
+    });
+
+    // 5. Atualizar os indicadores visuais (setas) nos cabeçalhos
+    updateSortIndicators();
+
+    // 6. Renderizar as linhas da tabela no DOM
+    for (const rowData of tableData) {
         const row = document.createElement('tr');
         row.innerHTML = `
-            <td>${motorista}</td>
-            <td>${stats.total}</td>
-            <td>${stats.entregues}</td>
-            <td>${stats.problematicos}</td>
-            <td>${stats.emAberto}</td> 
-            <td>${taxa.toFixed(2)}%</td>
+            <td>${rowData.Entregador}</td>
+            <td>${rowData.Total}</td>
+            <td>${rowData.Entregues}</td>
+            <td>${rowData.Problematicos}</td>
+            <td>${rowData.EmAberto}</td> 
+            <td>${rowData.Taxa.toFixed(2)}%</td>
         `;
         metricsTableBody.appendChild(row);
     }
@@ -303,8 +332,6 @@ function updateDetailsTable(data) {
     const detailsTableBody = document.getElementById('detailsTableBody');
     detailsTableBody.innerHTML = ''; 
 
-    // Esta tabela só deve mostrar pacotes com status "Não entregue"
-    // (Se o usuário filtrar por "Apenas Entregues", esta tabela ficará vazia)
     const problemData = data.filter(item => item[columnMapping.status] === STATUS_PROBLEMA);
 
     problemData.forEach(item => {
@@ -313,7 +340,7 @@ function updateDetailsTable(data) {
         const motivoValue = item[columnMapping.motivo];
         const motivo = (motivoValue && String(motivoValue).trim() !== '') 
                        ? motivoValue 
-                       : '<b>EM ABERTO (Sem Motivo)</b>';
+                       : '<b>EM ABERTO</b>'; // Texto reduzido aqui também
 
         row.innerHTML = `
             <td>${item[columnMapping.pedido_jms] || 'N/A'}</td>
@@ -331,4 +358,41 @@ function updateDetailsTable(data) {
 // Controla a exibição da tela de loading
 function showLoading(isLoading) {
     loading.style.display = isLoading ? 'flex' : 'none';
+}
+
+// ##### NOVAS FUNÇÕES DE ORDENAÇÃO #####
+
+// Adiciona os "escutadores" de clique aos cabeçalhos
+function addTableSortListeners() {
+    document.querySelectorAll('#metricsTable thead th[data-sort-key]').forEach(headerCell => {
+        headerCell.addEventListener('click', () => {
+            const sortKey = headerCell.dataset.sortKey;
+            
+            if (sortKey === sortConfig.column) {
+                // Se clicou na mesma coluna, inverte a direção
+                sortConfig.direction = (sortConfig.direction === 'asc') ? 'desc' : 'asc';
+            } else {
+                // Se clicou em uma nova coluna...
+                sortConfig.column = sortKey;
+                // ...ordena decrescente para números, ascendente para texto
+                sortConfig.direction = (sortKey === 'Entregador') ? 'asc' : 'desc';
+            }
+            
+            // Re-executa o filtro, que agora vai usar a nova ordenação
+            aplicarFiltro();
+        });
+    });
+}
+
+// Atualiza as setas (▲/▼)
+function updateSortIndicators() {
+    document.querySelectorAll('#metricsTable thead th[data-sort-key]').forEach(th => {
+        // Limpa classes antigas
+        th.classList.remove('sort-asc', 'sort-desc');
+        
+        // Adiciona a classe correta se esta for a coluna ordenada
+        if (th.dataset.sortKey === sortConfig.column) {
+            th.classList.add(sortConfig.direction === 'asc' ? 'sort-asc' : 'sort-desc');
+        }
+    });
 }
