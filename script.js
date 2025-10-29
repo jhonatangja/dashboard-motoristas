@@ -35,6 +35,10 @@ let sortConfig = {
 // Flag para garantir que os listeners sejam adicionados apenas uma vez
 let tableSortListenersAdded = false;
 
+// Variáveis Globais para os Filtros Multi-Seleção
+let choicesMotorista = null;
+let choicesCidade = null;
+
 
 // Elementos do DOM
 const uploadArea = document.getElementById('uploadArea');
@@ -67,7 +71,6 @@ uploadArea.addEventListener('drop', (e) => {
 });
 // Listener para o Botão de Copiar
 if (copyTableBtn) {
-    // A função agora é 'async'
     copyTableBtn.addEventListener('click', copyTableToClipboard_AsImage);
 }
 
@@ -132,9 +135,34 @@ function detectColumnPattern(headers) {
 }
 
 
-// 3. Processa os dados
+// 3. Processa os dados (COM BUSCA HABILITADA)
 function processData(data) {
     fullData = data; 
+    
+    // Inicializa os filtros Multi-Seleção (se ainda não existirem)
+    if (!choicesMotorista) {
+        choicesMotorista = new Choices('#entregadorFilter', {
+            removeItemButton: true,
+            placeholder: true,
+            placeholderValue: 'Selecione ou digite...',
+            allowHTML: false,
+            searchEnabled: true, 
+            searchPlaceholderValue: 'Buscar motorista...', 
+            shouldSort: false, 
+        });
+    }
+    if (!choicesCidade) {
+        choicesCidade = new Choices('#cidadeFilter', {
+            removeItemButton: true,
+            placeholder: true,
+            placeholderValue: 'Selecione ou digite...',
+            allowHTML: false,
+            searchEnabled: true, 
+            searchPlaceholderValue: 'Buscar cidade...', 
+            shouldSort: false, 
+        });
+    }
+    
     populateFilters(data);
     aplicarFiltro();
     
@@ -146,46 +174,45 @@ function processData(data) {
 
 // 4. Popula os menus de filtro
 function populateFilters(data) {
-    const entregadorFilter = document.getElementById('entregadorFilter');
-    const cidadeFilter = document.getElementById('cidadeFilter');
-    
     const motoristas = [...new Set(data.map(item => item[columnMapping.motorista]).filter(Boolean))].sort();
     const cidades = [...new Set(data.map(item => item[columnMapping.cidade]).filter(Boolean))].sort();
 
-    entregadorFilter.innerHTML = '<option value="">Todos os Entregadores</option>';
-    cidadeFilter.innerHTML = '<option value="">Todas as Cidades</option>';
+    const motoristasChoices = motoristas.map(m => ({ value: m, label: m }));
+    const cidadesChoices = cidades.map(c => ({ value: c, label: c }));
 
-    motoristas.forEach(motorista => {
-        const option = document.createElement('option');
-        option.value = motorista;
-        option.textContent = motorista;
-        entregadorFilter.appendChild(option);
-    });
+    // Limpa opções antigas e define as novas
+    choicesMotorista.clearStore();
+    choicesMotorista.setChoices(motoristasChoices, 'value', 'label', false); 
 
-    cidades.forEach(cidade => {
-        const option = document.createElement('option');
-        option.value = cidade;
-        option.textContent = cidade;
-        cidadeFilter.appendChild(option);
-    });
+    choicesCidade.clearStore();
+    choicesCidade.setChoices(cidadesChoices, 'value', 'label', false);
 }
 
 
 // 5. Função de filtro principal (DROPDOWNS)
 function aplicarFiltro() {
-    const motoristaFiltro = document.getElementById('entregadorFilter').value;
-    const cidadeFiltro = document.getElementById('cidadeFilter').value;
+    // Pega os valores como um ARRAY do Choices.js
+    const selectedMotoristas = choicesMotorista.getValue(true);
+    const selectedCidades = choicesCidade.getValue(true);
+    
     const statusFiltro = document.getElementById('statusFilter').value;
     
     let filteredData = fullData;
 
-    // Filtros
-    if (motoristaFiltro) {
-        filteredData = filteredData.filter(item => item[columnMapping.motorista] === motoristaFiltro);
+    // 1. Filtro de Motorista
+    if (selectedMotoristas.length > 0) {
+        filteredData = filteredData.filter(item => 
+            selectedMotoristas.includes(item[columnMapping.motorista])
+        );
     }
-    if (cidadeFiltro) {
-        filteredData = filteredData.filter(item => item[columnMapping.cidade] === cidadeFiltro);
+    // 2. Filtro de Cidade
+    if (selectedCidades.length > 0) {
+        filteredData = filteredData.filter(item => 
+            selectedCidades.includes(item[columnMapping.cidade])
+        );
     }
+    
+    // 3. Filtro de Status
     if (statusFiltro === 'entregues') {
         filteredData = filteredData.filter(item => item[columnMapping.status] === STATUS_ENTREGUE);
     } else if (statusFiltro === 'com_motivo') {
@@ -298,7 +325,7 @@ function updateMetricsTable(data) {
         if (typeof valA === 'string') {
             return valA.localeCompare(valB) * multiplier;
         } else {
-            return (valA - valB) * multiplier;
+            return (valA - valB) * multiplier; // Corrigido
         }
     });
 
@@ -379,12 +406,7 @@ function updateSortIndicators() {
     });
 }
 
-// ##### FUNÇÃO DE COPIAR E TOAST ATUALIZADAS #####
-
-/**
- * Exibe uma notificação toast temporária.
- * @param {string} message A mensagem para exibir.
- */
+// Função de Toast
 function showToast(message) {
     const toast = document.getElementById('copyToast');
     if (!toast) return;
@@ -398,9 +420,7 @@ function showToast(message) {
     }, 3000);
 }
 
-/**
- * Tira um screenshot da tabela e o copia para a área de transferência como uma IMAGEM.
- */
+// Função de Copiar Imagem
 async function copyTableToClipboard_AsImage() {
     const table = document.getElementById('metricsTable');
     if (!table) {
@@ -408,7 +428,6 @@ async function copyTableToClipboard_AsImage() {
         return;
     }
 
-    // 1. Verifica se a API de Clipboard e o html2canvas existem
     if (!navigator.clipboard || !navigator.clipboard.write) {
         showToast('Erro: API de cópia não suportada. Use o site online (HTTPS).');
         return;
@@ -418,26 +437,21 @@ async function copyTableToClipboard_AsImage() {
         return;
     }
 
-    showToast('Gerando imagem da tabela...'); // Avisa o usuário
+    showToast('Gerando imagem da tabela...'); 
 
     try {
-        // 2. "Fotografa" a tabela. 
-        // Aumentamos a escala para uma imagem de melhor qualidade.
         const canvas = await html2canvas(table, {
             scale: 2, 
             useCORS: true,
             logging: false
         });
 
-        // 3. Converte o canvas (a foto) em um "blob" (arquivo de imagem)
         const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
 
-        // 4. Cria o item de imagem para a área de transferência
         const item = new ClipboardItem({
             'image/png': blob
         });
 
-        // 5. Escreve a imagem na área de transferência
         await navigator.clipboard.write([item]);
 
         showToast('Imagem da tabela copiada! Cole no WhatsApp.');
@@ -445,5 +459,35 @@ async function copyTableToClipboard_AsImage() {
     } catch (err) {
         showToast('Falha ao gerar ou copiar a imagem.');
         console.error('Erro no html2canvas ou clipboard.write: ', err);
+    }
+}
+
+
+// ##### FUNÇÃO DE LIMPAR FILTROS ATUALIZADA #####
+function limparFiltros() {
+    try {
+        // 1. Limpa os filtros multi-seleção (MÉTODO CORRETO)
+        if (choicesMotorista) {
+            choicesMotorista.removeActiveItems(); // Remove as "tags" da UI
+            choicesMotorista.clearInput();  
+        }
+        if (choicesCidade) {
+            choicesCidade.removeActiveItems(); // Remove as "tags" da UI
+            choicesCidade.clearInput();
+        }
+
+        // 2. Limpa o dropdown de Status
+        document.getElementById('statusFilter').value = "";
+
+        // 3. Limpa o checkbox
+        document.getElementById('ignoreLowPackagesToggle').checked = false;
+        
+        // 4. Aplica o filtro (agora vazio) para recarregar a tabela com dados completos
+        aplicarFiltro();
+        
+        showToast('Filtros limpos!');
+    } catch (err) {
+        console.error("Erro ao limpar filtros:", err);
+        showToast('Erro ao limpar filtros.');
     }
 }

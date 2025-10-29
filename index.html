@@ -7,8 +7,10 @@
     <link rel="stylesheet" href="styles.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
     
 </head>
 <body>
@@ -38,32 +40,45 @@
                 <div class="filters-card">
                     <h2><i class="fas fa-filter"></i> Filtros</h2>
                     <div class="filter-group">
-                        <label for="entregadorFilter">Filtrar por Entregador:</label>
-                        <select id="entregadorFilter">
-                            <option value="">Todos os Entregadores</option>
-                        </select>
                         
-                        <label for="cidadeFilter">Filtrar por Cidade:</label>
-                        <select id="cidadeFilter">
-                            <option value="">Todas as Cidades</option>
-                        </select>
-
-                        <label for="statusFilter">Filtrar por Status:</label>
-                        <select id="statusFilter">
-                            <option value="">Todos os Status</option>
-                            <option value="entregues">Apenas Entregues</option>
-                            <option value="com_motivo">Apenas Problemáticos</option>
-                            <option value="aberto">Apenas em Aberto</option>
-                        </select>
+                        <div class="filter-item">
+                            <label for="entregadorFilter">Filtrar por Entregador(es):</label>
+                            <select id="entregadorFilter" multiple></select>
+                        </div>
                         
-                        <div class="filter-toggle">
-                            <input type="checkbox" id="ignoreLowPackagesToggle">
-                            <label for="ignoreLowPackagesToggle">Ignorar motoristas com &lt; 20 pacotes</label>
+                        <div class="filter-item">
+                            <label for="cidadeFilter">Filtrar por Cidade(s):</label>
+                            <select id="cidadeFilter" multiple></select>
                         </div>
 
-                        <button class="filter-btn" onclick="aplicarFiltro()">
-                            <i class="fas fa-search"></i> Aplicar Filtro
-                        </button>
+                        <div class="filter-item">
+                            <label for="statusFilter">Filtrar por Status:</label>
+                            <select id="statusFilter">
+                                <option value="">Todos os Status</option>
+                                <option value="entregues">Apenas Entregues</option>
+                                <option value="com_motivo">Apenas Problemáticos</option>
+                                <option value="aberto">Apenas em Aberto</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-item">
+                            <label>&nbsp;</label> <div class="filter-toggle">
+                                <input type="checkbox" id="ignoreLowPackagesToggle">
+                                <label for="ignoreLowPackagesToggle">Ignorar motoristas com &lt; 20 pacotes</label>
+                            </div>
+                        </div>
+
+                        <div class="filter-item button-container">
+                            <label>&nbsp;</label> <div class="button-group">
+                                <button class="filter-btn" onclick="aplicarFiltro()">
+                                    <i class="fas fa-search"></i> Aplicar
+                                </button>
+                                <button class="clear-btn" onclick="limparFiltros()">
+                                    <i class="fas fa-times"></i> Limpar
+                                </button>
+                            </div>
+                        </div>
+                        
                     </div>
                 </div>
             </section>

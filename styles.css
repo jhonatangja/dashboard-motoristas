@@ -31,6 +31,7 @@ body {
 .header h1 {
     color: #4a148c;
     margin-bottom: 5px;
+    font-size: 1.6rem; /* Letra menor */
 }
 
 .header h1 i {
@@ -39,7 +40,7 @@ body {
 
 .header p {
     color: #666;
-    font-size: 1.1rem;
+    font-size: 1rem; /* Letra menor */
 }
 
 /* Seção Principal */
@@ -62,6 +63,7 @@ h2 {
     margin-bottom: 20px;
     border-bottom: 2px solid #f0f0f0;
     padding-bottom: 10px;
+    font-size: 1.3rem; /* Letra menor */
 }
 
 h2 i {
@@ -120,20 +122,34 @@ h2 i {
 /* Seção de Filtros */
 .filter-group {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 20px;
+    flex-wrap: wrap; 
+    align-items: flex-end; 
+    gap: 20px; 
 }
 
-.filter-group label {
+.filter-item {
+    flex: 1 1 320px; 
+    max-width: 460px; 
+    min-width: 260px;
+    display: flex;
+    flex-direction: column; 
+}
+
+.filter-item > label { 
     display: block;
+    width: 100%; 
     margin-bottom: 5px;
     font-weight: bold;
     color: #555;
+    font-size: 0.9rem; 
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis; 
 }
 
-.filter-group select {
-    width: 250px;
+.filter-item select {
+    width: 100%; 
+    height: 44px; 
     padding: 10px;
     font-size: 1rem;
     border: 1px solid #ccc;
@@ -141,48 +157,83 @@ h2 i {
     background-color: #fff;
 }
 
-.filter-toggle {
+.filter-item .filter-toggle {
     display: flex;
     align-items: center;
-    padding-bottom: 12px; /* Alinha o texto com os dropdowns */
-    user-select: none; /* Impede que o texto seja selecionado */
+    width: 100%; 
+    height: 44px; 
+    user-select: none;
 }
 
 .filter-toggle input[type="checkbox"] {
     margin-right: 8px;
-    /* Torna o checkbox um pouco maior */
     transform: scale(1.1); 
 }
 
 .filter-toggle label {
-    margin-bottom: 0; /* Remove a margem do label */
+    margin-bottom: 0; 
     font-weight: normal;
     color: #333;
     cursor: pointer;
+    font-size: 0.9rem; 
+    white-space: normal; 
+    overflow: visible;
+    text-overflow: clip;
 }
 
+/* Estilos para os filtros Multi-Seleção (Choices.js) */
+.filter-item .choices {
+    width: 100%; 
+    margin: 0;
+}
 
-.filter-btn {
-    background-color: #00897b; /* Verde (como na imagem) */
-    color: #fff;
-    border: none;
-    padding: 10px 20px;
-    font-size: 1rem;
-    font-weight: bold;
+.filter-item .choices .choices__inner {
+    width: 100%;
+    min-height: 44px;
+    height: auto;
+    padding: 5px 10px;
+    background-color: #fff;
+    border: 1px solid #ccc;
     border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s;
-    height: 44px; /* Alinha com o select */
+    font-size: 1rem;
+    white-space: normal; 
+    overflow: visible; 
 }
 
-.filter-btn:hover {
-    background-color: #00695c;
+.choices__input {
+    width: 100%;
 }
+
+.choices__list--multiple .choices__item {
+    background-color: #6a1b9a;
+    border: 1px solid #4a148c;
+    border-radius: 5px;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.choices__item.is-highlighted .choices__button,
+.choices[data-type*="select-multiple"] .choices__item.is-highlighted .choices__button {
+    filter: brightness(0) invert(1);
+}
+
+.choices__list--dropdown {
+    max-height: 300px;
+    overflow-y: auto;
+    min-width: 360px;
+}
+.choices__list--dropdown .choices__item {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 
 /* Seção de Métricas */
 .metrics-grid {
     display: grid;
-    /* Força 5 colunas de tamanhos iguais */
     grid-template-columns: repeat(5, 1fr);
     gap: 20px;
 }
@@ -321,16 +372,16 @@ table tbody tr:hover {
     transform: translateY(-50%);
 }
 
-/* ##### NOVOS ESTILOS PARA BOTÃO DE COPIAR E TOAST ##### */
+/* Estilos de Copiar e Toast */
 .table-header-controls {
     display: flex;
-    justify-content: space-between; /* Título à esquerda, botão à direita */
-    align-items: flex-start; /* Alinha o topo */
+    justify-content: space-between;
+    align-items: flex-start;
 }
 
 .table-header-controls h2 {
-    margin-bottom: 0; /* Remove margem do H2 */
-    border-bottom: none; /* Remove borda do H2 */
+    margin-bottom: 0;
+    border-bottom: none;
 }
 
 .copy-btn {
@@ -355,7 +406,7 @@ table tbody tr:hover {
 
 /* Notificação Toast "Copiado!" */
 .toast {
-    visibility: hidden; /* Começa escondido */
+    visibility: hidden; 
     min-width: 250px;
     background-color: #333;
     color: #fff;
@@ -374,5 +425,70 @@ table tbody tr:hover {
 
 .toast.show {
     visibility: visible;
-    opacity: 1; /* Efeito de fade-in */
+    opacity: 1; 
+}
+
+
+/* ##### NOVOS ESTILOS PARA O GRUPO DE BOTÕES DE FILTRO ##### */
+
+/* O container do item de filtro para os botões */
+.filter-item.button-container {
+    flex-basis: 200px; /* Largura mínima para 2 botões */
+    min-width: 180px;
+    flex-grow: 1; /* Deixa crescer, mas não tanto quanto os outros */
+    max-width: 300px; /* Limite */
+}
+
+/* O container que segura os 2 botões */
+.button-group {
+    display: flex;
+    gap: 10px; /* Espaço entre os botões */
+    width: 100%;
+    height: 44px; /* Alinha com os outros filtros */
+}
+
+/* Botão de Aplicar (agora dentro do grupo) */
+.button-group .filter-btn {
+    flex: 1; /* Ocupa metade do espaço */
+    width: auto; /* Remove a largura de 100% */
+    height: 100%;
+    padding: 10px;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.button-group .filter-btn i {
+    margin-right: 6px;
+}
+
+/* Botão de Limpar (Novo) */
+.clear-btn {
+    flex: 1; /* Ocupa a outra metade */
+    height: 100%;
+    background-color: #6c757d; /* Cinza profissional */
+    color: #fff;
+    border: none;
+    padding: 10px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.clear-btn:hover {
+    background-color: #5a6268;
+}
+
+.clear-btn i {
+    margin-right: 6px;
+}
+
+/* Remove a regra antiga que se aplicava ao .filter-btn (se existir) */
+.filter-item .filter-btn {
+    width: auto;
 }
